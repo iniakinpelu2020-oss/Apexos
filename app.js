@@ -10,15 +10,23 @@
   var VERSION = 2;
   var R = global.ApexRegistry || null;
 
-  /* Feature permissions for an app window. Geolocation and clipboard reads
-     were never used by an app, so they stay blocked. The sandbox itself
-     keeps allow-same-origin because the app window shares this origin's
-     storage with registry.js (BroadcastChannel sync) and with the sign-in
-     session; the sign-in card states that out loud. */
+  /* Permissions an app window may request from the shell. Camera, microphone
+     and clipboard are gated on the frame, so they have to be named here. */
+  /* Feature permissions given to an app window. Only what an app actually uses
+     is listed here: geolocation and clipboard reads were never used, so they
+     stay blocked. The sandbox itself must keep allow-same-origin because the
+     app window shares this origin's storage with registry.js (BroadcastChannel
+     sync) and with the PocketBase session; the sign-in card says so out loud. */
   var APP_FRAME_ALLOW = 'camera; microphone; clipboard-write; fullscreen';
 
   /* The bundled catalogue. Paths match .github/workflows/bundle-apex.yml. */
   var CATALOG = [
+    /* First-party suite apps that ship inside this repo (see apps/ and sw.js). */
+    { id: 'chat',       name: 'Apex Chat',     cat: 'Social',       repo: 'ApexOS',        path: '/apps/chat/' },
+    { id: 'feed',       name: 'Apex Feed',     cat: 'Social',       repo: 'ApexOS',        path: '/apps/feed/' },
+    { id: 'wallet',     name: 'Apex Vault & Ledger', cat: 'System',  repo: 'ApexOS',       path: '/apps/wallet/' },
+    { id: 'files',      name: 'Apex Files',    cat: 'Files',        repo: 'ApexOS',        path: '/apps/files/' },
+    { id: 'server',     name: 'Apex Server Settings', cat: 'System', repo: 'ApexOS',       path: '/apps/server/' },
     { id: 'ai',         name: 'Apex AI',       cat: 'AI',           repo: 'The-Apex-Ai',   path: '/apps/ai/' },
     { id: 'studio',     name: 'Apex Studio',   cat: 'Media',        repo: 'Apex-Studio',   path: '/apps/studio/' },
     { id: 'editor',     name: 'Apex Editor',   cat: 'Productivity', repo: 'Apex-Editor',   path: '/apps/editor/' },
@@ -41,7 +49,6 @@
     { id: 'sec',        name: 'Apex Sec',      cat: 'Security',     repo: 'Apex-Sec',      path: '/apps/sec/' },
     { id: 'auth',       name: 'Apex Auth',     cat: 'Security',     repo: 'Apex-Auth',     path: '/apps/auth/' },
     { id: 'ledger',     name: 'Apex Ledger',   cat: 'Productivity', repo: 'Apex-Ledger',   path: '/apps/ledger/' },
-    { id: 'feed',       name: 'Apex Feed',     cat: 'Media',        repo: 'Apex-Feed',     path: '/apps/feed/' },
     { id: 'pulse',      name: 'Apex Pulse',    cat: 'System',       repo: 'Apex-Pulse',    path: '/apps/pulse/' },
     { id: 'store',      name: 'Apex Store',    cat: 'System',       repo: 'Apex-Store',    path: '/apps/store/' },
     { id: 'settings',   name: 'Apex Settings', cat: 'System',       repo: 'Apex-Settings', path: '/apps/settings/' }
@@ -145,7 +152,7 @@
     }
     if (!Array.isArray(list) || !list.length) {
       return CATALOG.filter(function (app) {
-        return ['store', 'settings', 'ai', 'sec', 'shield'].indexOf(app.id) !== -1;
+        return ['store', 'settings', 'server', 'chat', 'feed', 'wallet', 'files', 'ai', 'sec', 'shield'].indexOf(app.id) !== -1;
       }).map(function (app) {
         return { id: app.id, name: app.name, url: app.path, source: 'core' };
       });
@@ -314,10 +321,44 @@
       .then(reload);
   }
 
+  /* The desktop does not stand in front of the apps: each one shows the Apex
+     sign-in card against the PocketBase server. The power menu reflects that
+     session so the owner can see who is signed in and sign out. */
+  function paintAccount() {
+    if (!els.apexAccount) return;
+    var session = null;
+    try { session = JSON.parse(global.localStorage.getItem('apex_pb_session') || 'null'); } catch (err) { session = null; }
+    var user = session && session.user;
+    var name = els.apexAccount.querySelector('[data-apex-account]');
+    var note = els.apexAccount.querySelector('.power-note');
+    if (name) name.textContent = user ? (user.display_name || user.email || 'Signed in') : 'Apex sign-in';
+    if (note) note.textContent = user ? 'Signed in \u00b7 tap to sign out' : 'Not signed in \u00b7 open Chat to sign in';
+  }
+
   function bindChrome() {
     els.drawerBtn.addEventListener('click', function () {
       openDrawer(els.drawer.hidden);
     });
+
+    if (els.apexAccount) {
+      paintAccount();
+      els.apexAccount.addEventListener('click', function () {
+        var session = null;
+        try { session = JSON.parse(global.localStorage.getItem('apex_pb_session') || 'null'); } catch (err) { session = null; }
+        if (!session) {
+          toast('Open Chat, Feed or Ledger to sign in.');
+          return;
+        }
+        try { global.localStorage.removeItem('apex_pb_session'); } catch (err) { /* ignore */ }
+        global.location.reload();
+      });
+      global.addEventListener('storage', function (event) {
+        if (event.key === 'apex_pb_session') paintAccount();
+      });
+      /* An app signed in inside the shell window writes the session after the
+         desktop has booted, so keep the menu label current. */
+      global.setInterval(paintAccount, 5000);
+    }
     els.drawerDone.addEventListener('click', function () { openDrawer(false); });
 
     if (els.windowClose) els.windowClose.addEventListener('click', closeApp);
@@ -420,6 +461,7 @@
     els.powerBtn = document.getElementById('powerBtn');
     els.powerMenu = document.getElementById('powerMenu');
     els.restartOs = document.getElementById('restartOs');
+    els.apexAccount = document.getElementById('apexAccount');
     els.clock = document.getElementById('clock');
     els.netChip = document.getElementById('netChip');
     els.toast = document.getElementById('toast');
