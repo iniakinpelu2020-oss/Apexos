@@ -255,6 +255,7 @@
     '.apex-gate-escape{margin:12px 0 0;font-size:12.5px}',
     '.apex-gate-escape button{background:none;border:0;color:#8b98a9;text-decoration:underline;cursor:pointer;',
     'font:inherit;padding:0}',
+    '.apex-gate-note{margin:14px 0 0;font-size:11.5px;line-height:1.45;color:#6f7c8c;border-top:1px solid #242c3740;padding-top:12px}',
     '.apex-gate-foot{margin:16px 0 0;font-size:11.5px;color:#5f6b7a;text-align:center}',
     '.apex-gate-banner{position:fixed;left:0;right:0;bottom:0;z-index:2147482999;background:#3a2a12;color:#f5d9a8;',
     'font:12.5px/1.4 ui-sans-serif,system-ui,sans-serif;padding:8px 14px;text-align:center}',
@@ -286,6 +287,7 @@
     '</div>',
     '<p class="apex-gate-msg" role="status" aria-live="polite"></p>',
     '<p class="apex-gate-escape" hidden><button type="button" data-act="escape">Open with local data only</button></p>',
+    '<p class="apex-gate-note">"Open with local data only" starts a local session: it stays in this browser tab, it is not an account, and it never reaches ApexID. Apps opened inside ApexOS share this site\'s saved data, so a session in one app is readable by the others.</p>',
     '<p class="apex-gate-foot">Firebase Auth &middot; project <span data-live="project"></span></p>',
     '</form>'
   ].join('');
