@@ -38,7 +38,11 @@
   var RETIRED_APPS = ['drive'];
 
   /* Files every Apex app is expected to ship; missing ones are skipped. */
-  var CORE_FILES = ['', 'index.html', 'styles.css', 'app.js', 'manifest.json'];
+  var CORE_FILES = ['', 'index.html', 'styles.css', 'app.js'];
+
+  /* Apps disagree about the manifest name: some ship manifest.json, some
+     manifest.webmanifest. Both are valid, so both are accepted. */
+  var MANIFEST_FILES = ['manifest.json', 'manifest.webmanifest'];
 
   function readJson(key, fallback) {
     try {
@@ -209,11 +213,16 @@
     return CORE_FILES.map(function (file) { return base + file; });
   }
 
+  function manifestCandidates(app) {
+    var base = normalizeUrl(app && app.url);
+    if (!base || isExternal(base)) return [];
+    return MANIFEST_FILES.map(function (file) { return base + file; });
+  }
+
   /* An app's manifest is its proof of identity. A static host that answers
    * unknown paths with the shell's index.html returns HTML with a 200, which
    * must never be stored as an app, so the manifest is checked before a single
    * file goes into the cache. */
-  var MANIFEST_FILE = 'manifest.json';
 
   function manifestIdOf(data) {
     var declared = (data.meta && data.meta.id) || data.id;
@@ -267,36 +276,60 @@
     });
   }
 
+  /* Try each manifest name in turn. A rejected manifest is not fatal: the next
+     name may be the real one. `reason` reports the last real problem. */
+  function findManifest(app, base) {
+    var index = 0;
+    var lastReason = 'manifest-missing';
+
+    function attempt() {
+      if (index >= MANIFEST_FILES.length) {
+        return Promise.resolve({ ok: false, reason: lastReason });
+      }
+      var name = MANIFEST_FILES[index];
+      index += 1;
+      var url = base + name;
+
+      return global.fetch(url, { cache: 'reload' }).then(function (res) {
+        return checkManifest(app, res).then(function (check) {
+          if (check.ok) return { ok: true, name: name, url: url, response: res };
+          if (check.reason && check.reason !== 'manifest-missing') lastReason = check.reason;
+          return attempt();
+        });
+      }).catch(function () {
+        return attempt();
+      });
+    }
+
+    return attempt();
+  }
+
   /* Fetch + store an app's core files. Resolves with a per-file report so the
      caller can say honestly whether the app is now fully offline. `reason`
      says why an install cached nothing. */
   function cacheApp(app) {
-    var report = { ok: false, cached: 0, total: 0, missing: [], reason: '' };
+    var report = { ok: false, cached: 0, total: 0, missing: [], reason: '', manifest: '', manifestUrl: '' };
     if (!('caches' in global)) return Promise.resolve(report);
 
     var base = normalizeUrl(app && app.url);
-    var urls = cacheUrlsFor(app);
-    report.total = urls.length;
-    if (!urls.length) return Promise.resolve(report);
+    var files = cacheUrlsFor(app);
+    if (!files.length) return Promise.resolve(report);
 
-    var manifestUrl = base + MANIFEST_FILE;
-    var manifestResponse = null;
-
-    return global.fetch(manifestUrl, { cache: 'reload' }).then(function (res) {
-      manifestResponse = res;
-      return checkManifest(app, res);
-    }).catch(function () {
-      return { ok: false, reason: 'manifest-missing' };
-    }).then(function (check) {
-      if (!check.ok) {
-        report.reason = check.reason;
+    return findManifest(app, base).then(function (found) {
+      if (!found.ok) {
+        report.reason = found.reason;
         return report;
       }
 
+      report.manifest = found.name;
+      report.manifestUrl = found.url;
+      var urls = files.concat([found.url]);
+      report.total = urls.length;
+
       return global.caches.open(cacheNameFor(app)).then(function (cache) {
         return Promise.all(urls.map(function (url) {
-          var fetched = url === manifestUrl && manifestResponse
-            ? Promise.resolve(manifestResponse)
+          var fetched = url === found.url
+            ? Promise.resolve(found.response)
             : global.fetch(url, { cache: 'reload' });
 
           return fetched.then(function (res) {
@@ -378,6 +411,7 @@
     coreApps: CORE_APPS.slice(),
     cacheNameFor: cacheNameFor,
     cacheUrlsFor: cacheUrlsFor,
+    manifestCandidates: manifestCandidates,
     all: all,
     ensureSeeded: ensureSeeded,
     isInstalled: isInstalled,
