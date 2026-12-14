@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d17">
+<meta name="description" content="Apex Server Settings - choose the PocketBase server the whole suite talks to.">
+<title>Apex Server Settings</title>
+<link rel="stylesheet" href="../../shared/apex-ui.css">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+</head>
+<body>
+<main class="page">
+  <section class="card">
+    <h2>Server connection</h2>
+    <p class="muted small" style="margin-top:-4px">Every Apex app reads this setting. Use Localhost on the machine that runs the server, your Wi-Fi IP for phones on the same hotspot, or a remote URL.</p>
+
+    <div class="stack" style="margin-top:12px">
+      <label class="row" style="gap:10px;align-items:flex-start">
+        <input type="radio" name="preset" value="local" id="presetLocal">
+        <span class="grow"><b>Localhost</b><br><span class="muted small">http://127.0.0.1:8090 - this computer only</span></span>
+      </label>
+      <label class="row" style="gap:10px;align-items:flex-start">
+        <input type="radio" name="preset" value="lan" id="presetLan">
+        <span class="grow"><b>Local network</b><br><span class="muted small" id="lanHint">http://192.168.x.x:8090 - phones and laptops on the same Wi-Fi or hotspot</span></span>
+      </label>
+      <label class="row" style="gap:10px;align-items:flex-start">
+        <input type="radio" name="preset" value="remote" id="presetRemote">
+        <span class="grow"><b>Remote</b><br><span class="muted small">Any URL that reaches your PocketBase server</span></span>
+      </label>
+      <label class="row" style="gap:10px;align-items:flex-start">
+        <input type="radio" name="preset" value="custom" id="presetCustom">
+        <span class="grow"><b>Custom</b><br><span class="muted small">Type an address by hand</span></span>
+      </label>
+    </div>
+
+    <label class="field" style="margin-top:14px">
+      <span>Server URL</span>
+      <input class="input" id="serverUrl" type="url" inputmode="url" placeholder="http://127.0.0.1:8090" spellcheck="false">
+    </label>
+
+    <div class="row">
+      <button class="btn btn-primary" type="button" id="saveBtn">Save and test</button>
+      <button class="btn" type="button" id="testBtn">Test only</button>
+      <a class="btn btn-quiet" href="/index.html" id="reloadLink">Back to ApexOS</a>
+    </div>
+
+    <p class="muted small" id="result" style="margin:12px 0 0" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>Current session</h2>
+    <div class="row" id="whoRow"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" type="button" id="signOut">Sign out</button>
+      <button class="btn" type="button" id="clearCache">Clear offline cache</button>
+    </div>
+    <p class="muted small" id="cacheNote" style="margin:10px 0 0"></p>
+  </section>
+
+  <section class="card">
+    <h2>Start the server</h2>
+    <p class="muted small">On the computer that will host your data, in a terminal:</p>
+    <pre id="cmd" style="background:#0e1220;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;font-size:12.5px">./pocketbase serve --http=0.0.0.0:8090</pre>
+    <div class="row">
+      <button class="btn" type="button" id="copyCmd">Copy command</button>
+      <a class="btn btn-quiet" href="/pocketbase/README.md" target="_blank" rel="noopener">Setup guide</a>
+    </div>
+    <p class="muted small" style="margin:12px 0 0">The server address is stored on this device only. No secret is ever put in the app.</p>
+  </section>
+</main>
+
+<script src="../../shared/apex-local.js"></script>
+<script src="../../shared/apex-net.js"></script>
+<script src="../../shared/apex-core.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
