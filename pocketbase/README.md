@@ -121,7 +121,7 @@ add credits.
 | `rooms` | members | owner | members | owner |
 | `messages` | signed in | author only | signed in (needed for `read_by`) | author |
 | `posts` | signed in | author only | signed in (needed for likes) | author |
-| `comments` | signed in | author | author | author |
+| `comments` | signed in | author only | author | author |
 | `transactions` | participants | sender | participants | no one |
 | `files` | owner or `shared` | owner | owner | owner |
 
