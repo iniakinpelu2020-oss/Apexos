@@ -1,0 +1,16 @@
+{
+  "id": "chat",
+  "name": "Apex Chat",
+  "short_name": "Chat",
+  "description": "Direct and group messages on your own Apex server, with an offline queue.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0d17",
+  "theme_color": "#0b0d17",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
