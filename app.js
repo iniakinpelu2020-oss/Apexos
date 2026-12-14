@@ -10,9 +10,12 @@
   var VERSION = 2;
   var R = global.ApexRegistry || null;
 
-  /* Permissions an app window may request from the shell. Camera, microphone
-     and clipboard are gated on the frame, so they have to be named here. */
-  var APP_FRAME_ALLOW = 'camera; microphone; geolocation; clipboard-read; clipboard-write; fullscreen';
+  /* Feature permissions for an app window. Geolocation and clipboard reads
+     were never used by an app, so they stay blocked. The sandbox itself
+     keeps allow-same-origin because the app window shares this origin's
+     storage with registry.js (BroadcastChannel sync) and with the sign-in
+     session; the sign-in card states that out loud. */
+  var APP_FRAME_ALLOW = 'camera; microphone; clipboard-write; fullscreen';
 
   /* The bundled catalogue. Paths match .github/workflows/bundle-apex.yml. */
   var CATALOG = [
@@ -293,7 +296,7 @@
     setPowerMenu(false);
     toast('Updating ApexOS\u2026');
 
-    var reload = function () { global.location.reload(true); };
+    var reload = function () { global.location.reload(); };
 
     if (!(global.navigator.serviceWorker && global.navigator.serviceWorker.getRegistrations)) {
       reload();
@@ -356,7 +359,7 @@
         if (els.powerBtn) els.powerBtn.focus();
         return;
       }
-      if (!els.drawer.hidden) openDrawer(false);
+      if (els.drawer && !els.drawer.hidden) openDrawer(false);
     });
 
     global.addEventListener('online', paintNetwork);

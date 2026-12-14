@@ -1,0 +1,11 @@
+# Cloudflare Pages: missing paths return a real 404 because 404.html sits at the
+# root of this folder. Pages then stops guessing "single page app" and answers
+# unknown URLs with 404.html and status 404. Do not add a catch-all rewrite such
+# as `/* /index.html 200`, or missing /apps/* paths start returning the shell
+# with status 200 again.
+#
+# _redirects cannot set a 404 status: Pages only supports 200 rewrites and
+# 301, 302, 303, 307 and 308 redirects. Keep rules inside that list.
+#
+# A direct hit on an app's index file lands on the app's own URL instead.
+/apps/*/index.html /apps/:splat/ 301

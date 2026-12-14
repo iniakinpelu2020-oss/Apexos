@@ -63,7 +63,6 @@ Apex-Auth auth
 Apex-Ledger ledger
 Apex-Feed feed
 Apex-Pulse pulse
-Automation automation
 Apex-Store store
 Apex-Settings settings
 ROSTER
@@ -77,6 +76,59 @@ for app in store settings; do
     echo "refreshed the shared registry in ${app}"
   fi
 done
+
+# The registry refuses to cache an app without a manifest, because a manifest is
+# the app's proof of identity. A few repos never shipped one (or served HTML
+# where the manifest should be), so write a minimal manifest for those instead
+# of leaving them online-only.
+title_for() {
+  case "$1" in
+    ai) echo "Apex AI" ;;
+    docs) echo "Apex Docs" ;;
+    studio) echo "Apex Studio" ;;
+    editor) echo "Apex Editor" ;;
+    *) printf '%s' "$1" | awk '{ print toupper(substr($0, 1, 1)) substr($0, 2) }' ;;
+  esac
+}
+
+fallbacks=0
+for dir in dist/apps/*/; do
+  [ -d "${dir}" ] || continue
+  slug="$(basename "${dir}")"
+  found=""
+  for name in manifest.json manifest.webmanifest; do
+    file="${dir}${name}"
+    if [ -f "${file}" ] && ! head -c 200 "${file}" | grep -q '<'; then
+      found="${name}"
+      break
+    fi
+  done
+  if [ -n "${found}" ]; then continue; fi
+
+  title="$(title_for "${slug}")"
+  cat > "${dir}manifest.json" <<JSON
+{
+  "id": "${slug}",
+  "name": "${title}",
+  "short_name": "${title}",
+  "description": "${title} on ApexOS.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d17",
+  "theme_color": "#0b0d17",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
+JSON
+  echo "wrote a fallback manifest for ${slug}"
+  fallbacks=$((fallbacks + 1))
+done
+if [ "${fallbacks}" -gt 0 ]; then
+  echo "resolved ${fallbacks} app(s) with a generated manifest"
+fi
 
 if [ "${failed}" -ne 0 ]; then
   if [ "${first_failure}" != "The-Apex-Ai" ]; then

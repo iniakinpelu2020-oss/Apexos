@@ -1,0 +1,20 @@
+# Baseline security headers for Cloudflare Pages.
+# Camera and microphone stay available to this origin because Apex Camera and
+# Apex Voice need them; geolocation is not used by any app, so it stays off.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), camera=(self), microphone=(self), clipboard-read=(self), clipboard-write=(self)
+
+# A new service worker must never be served from a stale cache.
+/sw.js
+  Cache-Control: no-cache
+
+# The shell and the app entry points carry the service-worker version, so keep
+# them revalidated too.
+/index.html
+  Cache-Control: no-cache
+
+/apps/*/index.html
+  Cache-Control: no-cache
