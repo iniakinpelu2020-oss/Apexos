@@ -1,0 +1,24 @@
+{
+  "name": "apexos",
+  "version": "2.0.0",
+  "private": true,
+  "description": "ApexOS - offline-first web desktop with a self-hosted PocketBase app suite",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "serve": "node tools/serve.mjs",
+    "tauri": "tauri",
+    "tauri:dev": "npm run build && tauri dev",
+    "tauri:build": "npm run build && tauri build",
+    "cap:add": "cap add android",
+    "cap:sync": "npm run build && cap sync android",
+    "cap:open": "cap open android",
+    "cap:build": "npm run build && cap sync android"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@tauri-apps/cli": "^2.1.0"
+  }
+}

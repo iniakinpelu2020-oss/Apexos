@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d17">
+<meta name="description" content="Apex Files - a local file manager synced with PocketBase storage.">
+<title>Apex Files</title>
+<link rel="stylesheet" href="../../shared/apex-ui.css">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+</head>
+<body>
+<main class="page">
+  <section class="card" id="dropZone">
+    <h2>Upload</h2>
+    <form id="uploadForm" class="stack" autocomplete="off">
+      <label class="field"><span>Folder</span>
+        <input class="input" id="folder" placeholder="general" maxlength="60">
+      </label>
+      <label class="field"><span>File</span>
+        <input class="input" id="fileInput" type="file" required>
+      </label>
+      <label class="row" style="gap:8px;font-size:13px">
+        <input type="checkbox" id="shared" checked>
+        <span>Share with everyone on this server</span>
+      </label>
+      <div class="row-between">
+        <span class="muted small" id="uploadNote"></span>
+        <button class="btn btn-primary" type="submit" id="uploadBtn">Upload</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card" style="margin-top:14px">
+    <div class="row-between">
+      <h2>Files</h2>
+      <div class="row">
+        <div class="search"><input class="input" id="searchInput" type="search" placeholder="Search files" aria-label="Search files"></div>
+        <select class="select" id="scope" style="width:auto" aria-label="Which files">
+          <option value="all">All shared</option>
+          <option value="mine">Mine</option>
+        </select>
+      </div>
+    </div>
+    <div id="fileList"></div>
+    <p class="muted small" id="filesEmpty" hidden>No files here yet.</p>
+    <p class="muted small" id="storageNote" style="margin-top:10px"></p>
+  </section>
+</main>
+
+<script src="../../shared/apex-local.js"></script>
+<script src="../../shared/apex-net.js"></script>
+<script src="../../shared/apex-core.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

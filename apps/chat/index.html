@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d17">
+<meta name="description" content="Apex Chat - self-hosted direct and group messages on your own PocketBase server.">
+<title>Apex Chat</title>
+<link rel="stylesheet" href="../../shared/apex-ui.css">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+</head>
+<body>
+<main class="page page-wide">
+  <div class="split">
+    <section class="card chat-side" aria-label="Conversations">
+      <div class="row-between">
+        <h2>Conversations</h2>
+        <button class="btn btn-primary" id="newRoom" type="button">New</button>
+      </div>
+      <div class="search">
+        <input class="input" id="searchInput" type="search" placeholder="Search messages" aria-label="Search messages">
+      </div>
+      <div class="room-list" id="roomList" role="list"></div>
+      <p class="muted small" id="roomEmpty" hidden>No conversations yet. Tap New to start one.</p>
+      <p class="muted small" id="queueNote" hidden></p>
+    </section>
+
+    <section class="card chat-main" aria-label="Messages">
+      <div class="chat-head">
+        <span id="headAvatar"></span>
+        <div class="grow">
+          <h2 id="headTitle">Pick a conversation</h2>
+          <p class="typing" id="typing"></p>
+        </div>
+        <button class="btn btn-quiet" id="roomInfo" type="button" hidden>Info</button>
+      </div>
+      <div class="messages" id="messages" role="log" aria-live="polite"></div>
+      <form class="composer" id="composer" autocomplete="off">
+        <label class="attach-label" title="Attach a photo or file">
+          <span aria-hidden="true">＋</span>
+          <span class="hidden">Attach a file</span>
+          <input type="file" id="fileInput" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip">
+        </label>
+        <textarea class="textarea grow" id="textInput" rows="1" placeholder="Write a message" aria-label="Message"></textarea>
+        <button class="btn btn-primary" type="submit" id="sendBtn">Send</button>
+      </form>
+    </section>
+  </div>
+</main>
+
+<script src="../../shared/apex-local.js"></script>
+<script src="../../shared/apex-net.js"></script>
+<script src="../../shared/apex-core.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

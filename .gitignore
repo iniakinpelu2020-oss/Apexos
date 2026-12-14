@@ -1,0 +1,29 @@
+# build output
+dist/
+build-info.json
+
+# dependencies
+node_modules/
+
+# tauri
+src-tauri/target/
+src-tauri/gen/
+
+# capacitor
+android/
+ios/
+
+# pocketbase binary and data
+pocketbase/pocketbase
+pocketbase/pb_data/
+pocketbase/*.zip
+pocketbase/*.tar.gz
+
+# editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# python bytecode
+__pycache__/

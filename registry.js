@@ -26,6 +26,11 @@
   var CORE_APPS = [
     { id: 'store', name: 'Apex Store', url: '/apps/store/' },
     { id: 'settings', name: 'Apex Settings', url: '/apps/settings/' },
+    { id: 'server', name: 'Apex Server Settings', url: '/apps/server/' },
+    { id: 'chat', name: 'Apex Chat', url: '/apps/chat/' },
+    { id: 'feed', name: 'Apex Feed', url: '/apps/feed/' },
+    { id: 'wallet', name: 'Apex Vault & Ledger', url: '/apps/wallet/' },
+    { id: 'files', name: 'Apex Files', url: '/apps/files/' },
     { id: 'ai', name: 'Apex AI', url: '/apps/ai/' },
     { id: 'sec', name: 'Apex Sec', url: '/apps/sec/' },
     { id: 'shield', name: 'Apex Shield', url: '/apps/shield/' }
@@ -40,8 +45,8 @@
   /* Files every Apex app is expected to ship; missing ones are skipped. */
   var CORE_FILES = ['', 'index.html', 'styles.css', 'app.js'];
 
-  /* Apps disagree about the manifest name: some ship manifest.json, some
-     manifest.webmanifest. Both are valid, so both are accepted. */
+  /* Apps are inconsistent about the manifest name: some ship manifest.json,
+     some manifest.webmanifest. Both are valid, so both are accepted. */
   var MANIFEST_FILES = ['manifest.json', 'manifest.webmanifest'];
 
   function readJson(key, fallback) {
@@ -276,6 +281,9 @@
     });
   }
 
+  /* Fetch + store an app's core files. Resolves with a per-file report so the
+     caller can say honestly whether the app is now fully offline. `reason`
+     says why an install cached nothing. */
   /* Try each manifest name in turn. A rejected manifest is not fatal: the next
      name may be the real one. `reason` reports the last real problem. */
   function findManifest(app, base) {
@@ -304,9 +312,6 @@
     return attempt();
   }
 
-  /* Fetch + store an app's core files. Resolves with a per-file report so the
-     caller can say honestly whether the app is now fully offline. `reason`
-     says why an install cached nothing. */
   function cacheApp(app) {
     var report = { ok: false, cached: 0, total: 0, missing: [], reason: '', manifest: '', manifestUrl: '' };
     if (!('caches' in global)) return Promise.resolve(report);

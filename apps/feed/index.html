@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d17">
+<meta name="description" content="Apex Feed - a local-first social timeline on your own PocketBase server.">
+<title>Apex Feed</title>
+<link rel="stylesheet" href="../../shared/apex-ui.css">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+</head>
+<body>
+<main class="page">
+  <section class="card" aria-label="New post">
+    <form id="composer" class="stack" autocomplete="off">
+      <textarea class="textarea" id="postText" rows="3" maxlength="4000" placeholder="Share something with your network" aria-label="Post text"></textarea>
+      <div class="row-between">
+        <label class="attach-label" title="Add a photo or video">
+          <span aria-hidden="true">＋</span>
+          <span class="hidden">Add a photo or video</span>
+          <input type="file" id="mediaInput" accept="image/*,video/*">
+        </label>
+        <div class="row">
+          <span class="muted small" id="mediaNote"></span>
+          <button class="btn btn-primary" type="submit" id="postBtn">Post</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <div class="row-between" style="margin:18px 4px 10px">
+    <h2 style="font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)">Timeline</h2>
+    <div class="row">
+      <span class="muted small" id="feedNote"></span>
+      <button class="btn btn-quiet" type="button" id="refreshBtn">Refresh</button>
+    </div>
+  </div>
+
+  <section id="timeline" class="stack" aria-live="polite"></section>
+  <p class="muted small" id="timelineEmpty" hidden>No posts yet. Write the first one.</p>
+</main>
+
+<script src="../../shared/apex-local.js"></script>
+<script src="../../shared/apex-net.js"></script>
+<script src="../../shared/apex-core.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

@@ -1,13 +1,15 @@
 {
+  "id": "/",
   "name": "ApexOS",
   "short_name": "ApexOS",
-  "description": "A lightweight, zero-dependency, offline-first WebOS shell for the Apex ecosystem.",
+  "description": "A light, offline-first web desktop for chat, feed, credits and files on your own server.",
   "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0b1020",
-  "theme_color": "#0b1020",
+  "background_color": "#0b0d17",
+  "theme_color": "#0b0d17",
+  "categories": ["productivity", "social"],
   "icons": [
     {
       "src": "/icon-192.png",
@@ -21,5 +23,12 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    { "name": "Chat", "url": "/apps/chat/", "description": "Open Apex Chat" },
+    { "name": "Feed", "url": "/apps/feed/", "description": "Open Apex Feed" },
+    { "name": "Vault & Ledger", "url": "/apps/wallet/", "description": "Open credits and escrow" },
+    { "name": "Files", "url": "/apps/files/", "description": "Open the file manager" },
+    { "name": "Server settings", "url": "/apps/server/", "description": "Choose the Apex server" }
   ]
 }

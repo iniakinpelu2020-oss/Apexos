@@ -1,0 +1,22 @@
+{
+  "appId": "app.apex.os",
+  "appName": "ApexOS",
+  "webDir": "dist",
+  "loggingBehavior": "debug",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "backgroundColor": "#0b0d17",
+      "showSpinner": false,
+      "launchAutoHide": true
+    }
+  }
+}
