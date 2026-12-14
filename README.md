@@ -9,17 +9,60 @@ offline.
 | File | What it does |
 | --- | --- |
 | `index.html` | Status bar, icon grid, dock, app drawer, app window, power menu |
-| `app.js` | Renders installed apps from `apex_installed_apps`; holds the 26-app catalogue |
+| `app.js` | Renders installed apps from `apex_installed_apps`; holds the 30-app catalogue |
 | `registry.js` | Shared contract for Apex Store and Apex Settings: storage keys, cache names, BroadcastChannel messages |
 | `styles.css` | Shell styling, wallpapers, layout modes |
-| `sw.js` | Caches the shell only; `/apps/` keeps its own worker and cache |
+| `sw.js` | Caches the shell and the first-party suite; a missing app page falls back only to that app |
 | `apex-login.js` | The one sign-in for the whole suite: full-screen gate, Firebase Auth over REST |
 | `manifest.json`, `icon-*.png` | Install identity for the OS itself |
+| `shared/` | `apex-core.js`, `apex-net.js`, `apex-local.js` and `apex-ui.css`: the layer the suite apps share |
+| `apps/` | The first-party suite: chat, feed, wallet, files and server settings |
+| `pocketbase/` | Schema migration, setup script and guide for the self-hosted server |
+| `src-tauri/`, `capacitor.config.json` | Desktop (Tauri v2) and mobile (Capacitor) wrappers around the same files |
+| `tools/` | `build.mjs` (writes the bundle) and `serve.mjs` (local server, `--pb` proxies PocketBase) |
 | `.github/workflows/bundle-apex.yml` | Clones every app repo into `dist/apps/<slug>/` and deploys to Cloudflare Pages |
 
-There is no build step and no dependency. Open `index.html` on any static
-server; the shell asks the browser for a service worker and degrades to
-online-only if it refuses.
+There is no build step and no dependency for the web app. Open `index.html` on
+any static server; the shell asks the browser for a service worker and degrades
+to online-only if it refuses.
+
+## The first-party suite
+
+Five apps ship inside this repo and are already in `sw.js`:
+
+| App | Path | Data |
+| --- | --- | --- |
+| Apex Chat | `/apps/chat/` | rooms and messages, cached in IndexedDB |
+| Apex Feed | `/apps/feed/` | posts, photos, videos, likes and replies |
+| Apex Vault & Ledger | `/apps/wallet/` | internal credits, escrow, receipts |
+| Apex Files | `/apps/files/` | uploads to PocketBase storage |
+| Apex Server Settings | `/apps/server/` | the one place the server URL is chosen |
+
+All five read one server address (`apex_server_url`), one session
+(`apex_pb_session`) and one local cache. Without the server they show the last
+copy they hold and say so; writes that can wait go to an outbox. They are not
+offline-first miracles: likes, replies, uploads and funding need the server, and
+the toast says that instead of pretending.
+
+## Running it on your own machine
+
+```bash
+./pocketbase/setup.sh          # downloads PocketBase, applies the schema
+./pocketbase serve --http=0.0.0.0:8090
+node tools/serve.mjs --pb      # static suite on :3000, /api proxied to :8090
+```
+
+Then open `http://127.0.0.1:3000/`. On a phone on the same hotspot, open the
+computer's LAN address and set it in `/apps/server/`. `pocketbase/README.md`
+has the rules table, the field list and what each collection allows.
+
+## Desktop and mobile wrappers
+
+`src-tauri/` is a Tauri v2 app that loads the same `dist/` tree; `package.json`
+holds the Tauri and Capacitor commands. `capacitor.config.json` points Capacitor
+at `dist/` with the app id `dev.apex.os`. Neither wrapper has been built here:
+the Rust toolchain and the Android SDK are not part of this repo's checks, so
+treat both as scaffolding until you run them once on your machine.
 
 ## How the pieces agree
 
@@ -40,8 +83,8 @@ sign-in on any page covers every app on the origin.
 
 - The shell loads it in `<head>`, so the desktop never paints before the gate.
 - The workflow copies it into every `dist/apps/<slug>/` folder and adds one
-  `<script>` tag to that app's `index.html`, so all 26 bundled apps sit behind
-  the same door without touching their repos.
+  `<script>` tag to that app's `index.html`, so every bundled app sits behind
+  the same door without touching its repo.
 - The power menu shows the signed-in email and signs out on tap.
 - If the Firebase console has email/password switched off, or the device is
   offline with no earlier session, the gate offers "Open with local data only"
