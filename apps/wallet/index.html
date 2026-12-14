@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d17">
+<meta name="description" content="Apex Vault and Ledger - internal credits, escrow and audit history on your own server.">
+<title>Apex Vault &amp; Ledger</title>
+<link rel="stylesheet" href="../../shared/apex-ui.css">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+</head>
+<body>
+<main class="page">
+  <section class="row" style="align-items:stretch">
+    <div class="card grow">
+      <h2>Available</h2>
+      <p style="font-size:28px;font-weight:700;margin:0" id="balance">0.00</p>
+      <p class="muted small" style="margin:4px 0 0">credits you can send</p>
+    </div>
+    <div class="card grow">
+      <h2>On hold</h2>
+      <p style="font-size:28px;font-weight:700;margin:0;color:var(--warn)" id="held">0.00</p>
+      <p class="muted small" style="margin:4px 0 0">held in escrow</p>
+    </div>
+    <div class="card grow">
+      <h2>Net received</h2>
+      <p style="font-size:28px;font-weight:700;margin:0" id="earned">0.00</p>
+      <p class="muted small" style="margin:4px 0 0">settled in minus settled out</p>
+    </div>
+  </section>
+
+  <div class="split" style="margin-top:14px">
+    <section class="card">
+      <h2>Send credits</h2>
+      <form id="sendForm" class="stack" autocomplete="off">
+        <label class="field"><span>To</span><select class="select" id="sendTo" required></select></label>
+        <label class="field"><span>Amount</span><input class="input" id="sendAmount" type="number" min="0.01" step="0.01" placeholder="0.00" required></label>
+        <label class="field"><span>Note</span><input class="input" id="sendNote" maxlength="180" placeholder="What is this for?"></label>
+        <div class="row">
+          <button class="btn btn-primary grow" type="submit">Send now</button>
+          <button class="btn grow" type="button" id="escrowBtn">Hold in escrow</button>
+        </div>
+        <button class="btn btn-quiet" type="button" id="fundBtn">Add credits to my account</button>
+      </form>
+      <p class="muted small" style="margin:10px 0 0">Credits are internal to this Apex server. No outside payment service is involved. Every top-up is written to the audit history.</p>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
+        <h2>Audit history</h2>
+        <div class="row">
+          <select class="select" id="filter" style="width:auto">
+            <option value="all">All</option>
+            <option value="sent">Sent</option>
+            <option value="received">Received</option>
+            <option value="escrow">Escrow</option>
+          </select>
+        </div>
+      </div>
+      <div style="overflow:auto">
+        <table class="table">
+          <thead>
+            <tr><th>When</th><th>Kind</th><th>Counterparty</th><th class="num">Amount</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody id="ledger"></tbody>
+        </table>
+      </div>
+      <p class="muted small" id="ledgerEmpty" hidden>No transactions yet.</p>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:14px">
+    <div class="row-between">
+      <h2>File hub</h2>
+      <a class="btn" href="/apps/files/">Open file manager</a>
+    </div>
+    <div id="recentFiles" class="stack"></div>
+    <p class="muted small" id="filesEmpty" hidden>No files on this server yet.</p>
+  </section>
+</main>
+
+<script src="../../shared/apex-local.js"></script>
+<script src="../../shared/apex-net.js"></script>
+<script src="../../shared/apex-core.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
