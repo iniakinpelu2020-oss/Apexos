@@ -9,7 +9,7 @@ offline.
 | File | What it does |
 | --- | --- |
 | `index.html` | Status bar, icon grid, dock, app drawer, app window, power menu |
-| `app.js` | Renders installed apps from `apex_installed_apps`; holds the 28-app catalogue |
+| `app.js` | Renders installed apps from `apex_installed_apps`; holds the 26-app catalogue |
 | `registry.js` | Shared contract for Apex Store and Apex Settings: storage keys, cache names, BroadcastChannel messages |
 | `styles.css` | Shell styling, wallpapers, layout modes |
 | `sw.js` | Caches the shell only; `/apps/` keeps its own worker and cache |
@@ -40,12 +40,18 @@ sign-in on any page covers every app on the origin.
 
 - The shell loads it in `<head>`, so the desktop never paints before the gate.
 - The workflow copies it into every `dist/apps/<slug>/` folder and adds one
-  `<script>` tag to that app's `index.html`, so all 28 bundled apps sit behind
+  `<script>` tag to that app's `index.html`, so all 26 bundled apps sit behind
   the same door without touching their repos.
 - The power menu shows the signed-in email and signs out on tap.
 - If the Firebase console has email/password switched off, or the device is
   offline with no earlier session, the gate offers "Open with local data only"
   for that tab instead of locking you out. That is a convenience, not security.
+- The gate card says so in plain words: local-only is a session in that tab,
+  and every app opened inside ApexOS shares this origin's saved data.
+
+Demand for that convenience has a limit worth stating: a local-only session and
+a real account use the same storage, so anything you save in local-only mode
+lives next to what a signed-in session writes.
 
 This file is the canonical copy: it is served at the suite root as
 `/apex-login.js`, and the workflow copies it into every app folder.
@@ -64,6 +70,14 @@ in the roster fails to clone, the run fails.
   address. If that project's own Git integration is left on, every push to
   this repo deploys the shell alone and can overwrite the bundled `/apps/`
   tree; turn automatic deployments off there once the workflow is green.
+
+## Missing pages and headers
+
+`404.html` sits at the root of the deploy, so Cloudflare Pages answers an
+unknown path with status 404 instead of serving the shell with status 200. Do
+not add a catch-all rewrite (`/* /index.html 200`), or that behaviour returns.
+`_headers` sets `X-Content-Type-Options`, `Referrer-Policy` and
+`Permissions-Policy` on every response.
 
 ## Where the plan lives
 

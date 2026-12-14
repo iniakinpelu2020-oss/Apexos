@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 &middot; ApexOS</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="./manifest.json">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    background: radial-gradient(1100px 620px at 20% -10%, #241a44 0%, #0b0d17 55%, #07080e 100%);
+    color: #e7edf5; font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .card {
+    width: 100%; max-width: 460px; background: #11151dcc; border: 1px solid #242c37;
+    border-radius: 18px; padding: 30px; text-align: center; backdrop-filter: blur(10px);
+  }
+  .mark {
+    width: 42px; height: 42px; margin: 0 auto 16px; border-radius: 12px; display: grid;
+    place-items: center; font-weight: 800; color: #140d28;
+    background: linear-gradient(145deg, #a78bfa, #7c5cf0);
+  }
+  h1 { margin: 0 0 6px; font-size: 21px; font-weight: 650; }
+  p { margin: 0 0 6px; color: #8b98a9; font-size: 13.5px; }
+  code { color: #c8b8ff; }
+  a.btn {
+    display: inline-block; margin-top: 20px; padding: 10px 16px; border-radius: 10px;
+    text-decoration: none; font-size: 14px; color: #140d28; font-weight: 600;
+    background: linear-gradient(145deg, #a78bfa, #7c5cf0);
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="mark">A</div>
+    <h1>This page does not exist</h1>
+    <p>The link may be old, or the app may not be part of this build.</p>
+    <p><code id="path"></code></p>
+    <a class="btn" href="/">Back to ApexOS</a>
+  </main>
+  <script>
+    /* The address bar is the only source here; never copy it into the page
+       as markup. */
+    document.getElementById('path').textContent = location.pathname;
+  </script>
+</body>
+</html>

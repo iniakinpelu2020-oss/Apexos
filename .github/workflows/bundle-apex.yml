@@ -53,6 +53,10 @@ jobs:
           test -f dist/app.js
           test -f dist/registry.js
           test -f dist/sw.js
+          # A root 404.html is what makes Pages answer a missing path with
+          # status 404 instead of the shell with status 200.
+          test -f dist/404.html
+          test -f dist/_headers
 
       - name: Clone every frontend app into dist/apps/<slug>/
         env:
@@ -68,7 +72,7 @@ jobs:
           du -sh dist
           for slug in ai studio editor browser search notrack docs notes planner drop gallery \
                       camera voice video archive links backup vault shield sec auth ledger feed pulse \
-                      automation store settings; do
+                      store settings; do
             if [ -d "dist/apps/${slug}" ]; then
               echo "ok   /apps/${slug}/"
             else
